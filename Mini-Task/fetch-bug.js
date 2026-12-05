@@ -17,22 +17,40 @@ async function loadPost(url) {
     httpStatusEl.textContent = "Pending";
     outputPanel.innerHTML = "<p>Fetching payload from remote API...</p>";
 
-    // BUG 1: Missing `await` keyword on fetch()
-    const response = fetch(url);
+    try {
+        const response = await fetch(url);
+        httpStatusEl.textContent = response.status;
 
-    // BUG 2: No check for `response.ok` (HTTP status 200-299).
-    // When clicking Button 2 (HTTP 404), fetch() does NOT reject automatically!
-    httpStatusEl.textContent = response.status;
+        if (!response.ok) {
+            throw new Error(`Request failed with HTTP ${response.status}`);
+        }
 
-    // BUG 3: Missing `await` on response.json() and no `try / catch / finally` block
-    const data = response.json();
-    uiStateEl.textContent = "SUCCESS";
-    outputPanel.innerHTML = `
-      <div class="success-box">
-        <h3>${data.title}</h3>
-        <p>${data.body}</p>
-      </div>
-    `;
+        const data = await response.json();
+        const successBox = document.createElement("div");
+        const title = document.createElement("h3");
+        const body = document.createElement("p");
+
+        successBox.className = "success-box";
+        title.textContent = data.title;
+        body.textContent = data.body;
+        successBox.append(title, body);
+        outputPanel.replaceChildren(successBox);
+        uiStateEl.textContent = "SUCCESS";
+    } catch (error) {
+        if (httpStatusEl.textContent === "Pending") {
+            httpStatusEl.textContent = "Unavailable";
+        }
+
+        uiStateEl.textContent = "ERROR";
+
+        const errorBox = document.createElement("div");
+        errorBox.className = "error-box";
+        errorBox.textContent =
+            error && typeof error === "object" && "message" in error
+                ? error.message
+                : String(error);
+        outputPanel.replaceChildren(errorBox);
+    }
 }
 
 document.getElementById("btn-valid").addEventListener("click", () => {
