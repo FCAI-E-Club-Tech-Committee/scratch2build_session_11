@@ -17,22 +17,39 @@ async function loadPost(url) {
     httpStatusEl.textContent = "Pending";
     outputPanel.innerHTML = "<p>Fetching payload from remote API...</p>";
 
-    // BUG 1: Missing `await` keyword on fetch()
-    const response = fetch(url);
+    try {
+        // BUG 1: Missing `await` keyword on fetch()
+        const response = await fetch(url);
 
-    // BUG 2: No check for `response.ok` (HTTP status 200-299).
-    // When clicking Button 2 (HTTP 404), fetch() does NOT reject automatically!
-    httpStatusEl.textContent = response.status;
+        // BUG 2: No check for `response.ok` (HTTP status 200-299).
+        // When clicking Button 2 (HTTP 404), fetch() does NOT reject automatically!
+        httpStatusEl.textContent = response.status;
 
-    // BUG 3: Missing `await` on response.json() and no `try / catch / finally` block
-    const data = response.json();
-    uiStateEl.textContent = "SUCCESS";
-    outputPanel.innerHTML = `
-      <div class="success-box">
-        <h3>${data.title}</h3>
-        <p>${data.body}</p>
-      </div>
-    `;
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: Request failed`);
+        }
+
+        // BUG 3: Missing `await` on response.json() and no `try / catch / finally` block
+        const data = await response.json();
+        uiStateEl.textContent = "SUCCESS";
+        outputPanel.innerHTML = `
+          <div class="success-box">
+            <h3>${data.title}</h3>
+            <p>${data.body}</p>
+          </div>
+        `;
+    } catch (error) {
+        uiStateEl.textContent = "ERROR";
+        outputPanel.innerHTML = `
+          <div class="error-box">
+            <p>${error.message}</p>
+          </div>
+        `;
+    } finally {
+        if (httpStatusEl.textContent === "Pending") {
+            httpStatusEl.textContent = "Failed";
+        }
+    }
 }
 
 document.getElementById("btn-valid").addEventListener("click", () => {
