@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Demo 1 — Event Loop &amp; Non-Blocking I/O</title>
+    </head>
+    <body
+        style="
+            font-family: system-ui;
+            padding: 24px;
+            background: #0f172a;
+            color: #f8fafc;
+        "
+    >
+        <h2>Browser Main Thread Responsiveness Test</h2>
+        <button id="btn-block">1. Run Blocking Sync Loop (3s Freeze)</button>
+        <button id="btn-async">2. Run Non-Blocking fetch()</button>
+        <button id="btn-ping">3. Test UI Click Responsiveness</button>
+        <p id="log-output">Status: Idle</p>
+        <script src="blocking-vs-async.js"></script>
+    </body>
+</html>

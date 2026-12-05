@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Demo 2 &amp; 3 — REST Verbs, Status Codes &amp; UI States</title>
+    </head>
+    <body
+        style="
+            font-family: system-ui;
+            padding: 24px;
+            background: #0f172a;
+            color: #f8fafc;
+        "
+    >
+        <h2>RESTful HTTP Lifecycle &amp; Defensive fetch()</h2>
+        <div style="display: flex; gap: 10px; margin-bottom: 16px">
+            <button id="btn-get">GET Events (200 OK)</button>
+            <button id="btn-post">POST Registration (201 Created)</button>
+            <button id="btn-404">GET Invalid Endpoint (404 Trap)</button>
+        </div>
+        <div id="state-banner" style="padding: 12px; border: 1px solid #334155">
+            State: IDLE
+        </div>
+        <ul id="events-list"></ul>
+        <script src="app.js"></script>
+    </body>
+</html>
