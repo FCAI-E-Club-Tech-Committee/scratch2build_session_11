@@ -16,16 +16,19 @@ async function loadPost(url) {
     uiStateEl.textContent = "LOADING...";
     httpStatusEl.textContent = "Pending";
     outputPanel.innerHTML = "<p>Fetching payload from remote API...</p>";
-
+    try {
     // BUG 1: Missing `await` keyword on fetch()
-    const response = fetch(url);
+    const response = await fetch(url);
 
     // BUG 2: No check for `response.ok` (HTTP status 200-299).
     // When clicking Button 2 (HTTP 404), fetch() does NOT reject automatically!
     httpStatusEl.textContent = response.status;
 
     // BUG 3: Missing `await` on response.json() and no `try / catch / finally` block
-    const data = response.json();
+    if (!response.ok) {
+            throw new Error(`HTTP Error: ${response.status}`);
+        }
+    const data = await  response.json();
     uiStateEl.textContent = "SUCCESS";
     outputPanel.innerHTML = `
       <div class="success-box">
@@ -33,6 +36,20 @@ async function loadPost(url) {
         <p>${data.body}</p>
       </div>
     `;
+    } catch (error) { 
+        uiStateEl.textContent = "ERROR";
+        if (httpStatusEl.textContent === "Pending") {
+            httpStatusEl.textContent = "Network Error";
+        }
+        outputPanel.innerHTML = `
+          <div class="error-box">
+            <h3>Request Failed</h3>
+            <p>${error.message}</p>
+          </div>
+        `;
+    } finally { 
+        console.log("Fetch attempt completed.");
+    }
 }
 
 document.getElementById("btn-valid").addEventListener("click", () => {
